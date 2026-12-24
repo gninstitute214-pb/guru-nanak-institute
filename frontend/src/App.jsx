@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
@@ -24,10 +24,13 @@ export default function App() {
               <Route path="/courses" element={<CoursesPage />} />
               <Route path="/admission" element={<AdmissionPage />} />
               <Route path="/verify-certificate" element={<VerificationPage />} />
+              <Route path="/verify" element={<VerificationPage />} />
               <Route path="/gallery" element={<GalleryPage />} />
               <Route path="/contact" element={<ContactPage />} />
+              <Route path="/admin" element={<Navigate to="/admin/login" replace />} />
               <Route path="/admin/login" element={<AdminLoginPage />} />
               <Route path="/admin/dashboard" element={<AdminDashboard />} />
+              <Route path="*" element={<HomePage />} />
             </Routes>
           </main>
           <Footer />

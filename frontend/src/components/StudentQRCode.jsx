@@ -8,7 +8,7 @@ export const getCertificateVerifyId = (cert) => {
 export const getCertificateVerifyUrl = (cert) => {
   const id = getCertificateVerifyId(cert);
   const origin = typeof window !== 'undefined' ? window.location.origin : 'https://guru-nanak-institute.vercel.app';
-  return `${origin}/verify?id=${encodeURIComponent(id)}`;
+  return `${origin}/verify-certificate?id=${encodeURIComponent(id)}`;
 };
 
 export const downloadCertificateQR = async (cert) => {

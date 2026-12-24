@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api } from '../services/api';
 import CertificateCard from '../components/CertificateCard';
-import { ShieldCheck, Search, AlertCircle, Award, CheckCircle2 } from 'lucide-react';
+import { ShieldCheck, Search, AlertCircle, Award } from 'lucide-react';
 
 export default function VerificationPage() {
   const [searchParams] = useSearchParams();
@@ -14,19 +14,14 @@ export default function VerificationPage() {
   const [error, setError] = useState('');
   const [searched, setSearched] = useState(false);
 
-  useEffect(() => {
-    if (queryId) {
-      handleSearch(queryId);
-    }
-  }, [queryId]);
-
-  const handleSearch = async (targetId) => {
-    const idToSearch = (targetId || inputVal).trim();
+  const handleSearch = useCallback(async (targetId) => {
+    const idToSearch = (targetId || '').trim();
     if (!idToSearch) {
       setError('Please enter a Certificate Number, Registration Number, or Roll Number.');
       return;
     }
 
+    setInputVal(idToSearch);
     setLoading(true);
     setError('');
     setCertificate(null);
@@ -37,14 +32,20 @@ export default function VerificationPage() {
       if (res.success) {
         setCertificate(res.data);
       } else {
-        setError(res.message || 'No record found with this Certificate No. or Roll No.');
+        setError(res.message || 'No record found with this Certificate No., Registration No., or Roll No.');
       }
-    } catch (err) {
+    } catch {
       setError('Could not verify credential. Please check the network or server.');
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (queryId) {
+      handleSearch(queryId);
+    }
+  }, [queryId, handleSearch]);
 
   const handleFormSubmit = (e) => {
     e.preventDefault();
