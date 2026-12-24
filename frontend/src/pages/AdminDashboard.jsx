@@ -2,9 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
+import StudentQRCode, { downloadCertificateQR, getCertificateVerifyUrl } from '../components/StudentQRCode';
 import { 
   Users, BookOpen, Award, MessageSquare, Plus, Trash2, Edit3, X,
-  CheckCircle2, XCircle, Clock, Search, RefreshCw, LogOut, ShieldCheck, Save, Lock, AlertCircle, Hash
+  CheckCircle2, RefreshCw, LogOut, Save, Lock, AlertCircle, Hash, QrCode, Download, ExternalLink, Copy
 } from 'lucide-react';
 
 export default function AdminDashboard() {
@@ -35,8 +36,10 @@ export default function AdminDashboard() {
     percentage: 90
   });
 
-  // Certificate Editing State
+  // Certificate Editing & QR Modal State
   const [editingCert, setEditingCert] = useState(null);
+  const [qrModalCert, setQrModalCert] = useState(null);
+  const [copiedLink, setCopiedLink] = useState(false);
   const [editCertData, setEditCertData] = useState({
     studentName: '',
     fatherName: '',
@@ -776,6 +779,13 @@ export default function AdminDashboard() {
                       <td className="p-3 text-right whitespace-nowrap">
                         <div className="flex items-center justify-end gap-1">
                           <button
+                            onClick={() => { setQrModalCert(c); setCopiedLink(false); }}
+                            title="View / Download Student Verification QR"
+                            className="p-1.5 text-emerald-700 hover:bg-emerald-50 rounded-lg transition-colors"
+                          >
+                            <QrCode className="w-3.5 h-3.5" />
+                          </button>
+                          <button
                             onClick={() => handleOpenEditCert(c)}
                             title="Edit Certificate Record"
                             className="p-1.5 text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
@@ -1371,6 +1381,82 @@ export default function AdminDashboard() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* STUDENT UNIQUE VERIFICATION QR MODAL */}
+      {qrModalCert && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-200 animate-fadeIn text-center">
+            <div className="flex justify-between items-start pb-4 border-b border-slate-100 mb-5 text-left">
+              <div>
+                <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                  <QrCode className="w-5 h-5 text-emerald-600" />
+                  <span>Student Verification QR</span>
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Scan this QR to open {qrModalCert.studentName}'s verified certificate directly.
+                </p>
+              </div>
+              <button
+                onClick={() => setQrModalCert(null)}
+                className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5 mb-4 flex flex-col items-center">
+              <StudentQRCode cert={qrModalCert} size={196} />
+              <div className="mt-4 space-y-1 text-xs">
+                <p className="font-extrabold text-slate-900 text-sm">{qrModalCert.studentName}</p>
+                <p className="font-mono text-indigo-700 font-bold">
+                  Cert: {qrModalCert.certificateNo}
+                </p>
+                <p className="font-mono text-slate-700 font-semibold">
+                  Reg: {qrModalCert.registrationNo || 'N/A'} | Roll: {qrModalCert.rollNo}
+                </p>
+              </div>
+            </div>
+
+            <div className="bg-indigo-50/70 border border-indigo-100 rounded-xl px-3 py-2 text-[11px] font-mono text-indigo-900 break-all mb-4">
+              {getCertificateVerifyUrl(qrModalCert)}
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-2">
+              <button
+                type="button"
+                onClick={() => downloadCertificateQR(qrModalCert)}
+                className="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm"
+              >
+                <Download className="w-4 h-4" />
+                <span>Download QR PNG</span>
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(getCertificateVerifyUrl(qrModalCert));
+                    setCopiedLink(true);
+                    setTimeout(() => setCopiedLink(false), 2000);
+                  } catch {}
+                }}
+                className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5"
+              >
+                <Copy className="w-3.5 h-3.5" />
+                <span>{copiedLink ? 'Copied!' : 'Copy'}</span>
+              </button>
+              <a
+                href={getCertificateVerifyUrl(qrModalCert)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-4 py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                <span>Open</span>
+              </a>
+            </div>
           </div>
         </div>
       )}

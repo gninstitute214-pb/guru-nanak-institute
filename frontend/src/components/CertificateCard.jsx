@@ -1,5 +1,6 @@
 import React from 'react';
-import { Award, CheckCircle2, ShieldCheck, Printer, Calendar, FileText } from 'lucide-react';
+import { Award, CheckCircle2, ShieldCheck, Printer, Download } from 'lucide-react';
+import StudentQRCode, { downloadCertificateQR } from './StudentQRCode';
 
 export default function CertificateCard({ cert }) {
   const handlePrint = () => {
@@ -9,18 +10,29 @@ export default function CertificateCard({ cert }) {
   return (
     <div className="w-full max-w-3xl mx-auto">
       {/* Action Bar */}
-      <div className="flex justify-between items-center mb-4 no-print">
+      <div className="flex flex-wrap justify-between items-center gap-2 mb-4 no-print">
         <div className="flex items-center gap-2 text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200 text-xs font-semibold">
           <ShieldCheck className="w-4 h-4 text-emerald-600" />
           <span>Official Verified Credential #{cert.certificateNo}</span>
         </div>
-        <button
-          onClick={handlePrint}
-          className="flex items-center gap-2 px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-semibold hover:bg-slate-800 transition-colors shadow-xs"
-        >
-          <Printer className="w-3.5 h-3.5" />
-          <span>Print / Save as PDF</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => downloadCertificateQR(cert)}
+            className="flex items-center gap-1.5 px-3.5 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-xl text-xs font-semibold transition-colors shadow-xs"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>Download QR</span>
+          </button>
+          <button
+            type="button"
+            onClick={handlePrint}
+            className="flex items-center gap-2 px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-semibold hover:bg-slate-800 transition-colors shadow-xs"
+          >
+            <Printer className="w-3.5 h-3.5" />
+            <span>Print / Save as PDF</span>
+          </button>
+        </div>
       </div>
 
       {/* Official Certificate Canvas */}
@@ -101,23 +113,27 @@ export default function CertificateCard({ cert }) {
           </div>
         </div>
 
-        {/* Signatures & Seal */}
-        <div className="pt-6 border-t border-slate-200 flex justify-between items-end text-xs">
+        {/* Signatures, Seal & Unique Verification QR */}
+        <div className="pt-6 border-t border-slate-200 flex flex-wrap justify-between items-end gap-4 text-xs">
           <div className="text-center">
             <div className="font-serif italic text-slate-600 font-bold text-sm mb-1">Controller of Exams</div>
-            <div className="w-32 border-b border-slate-400"></div>
+            <div className="w-28 border-b border-slate-400"></div>
             <span className="text-slate-400 text-[10px]">Academic Evaluation</span>
           </div>
 
-          <div className="text-center">
-            <div className="w-16 h-16 rounded-full border-2 border-dashed border-amber-600/80 mx-auto flex items-center justify-center text-[8px] font-bold text-amber-800 uppercase tracking-tighter bg-amber-50 text-center leading-tight">
-              GURU NANAK<br/>INSTITUTE<br/>SEAL
+          <div className="flex items-end gap-4">
+            <div className="text-center">
+              <div className="w-16 h-16 rounded-full border-2 border-dashed border-amber-600/80 mx-auto flex items-center justify-center text-[8px] font-bold text-amber-800 uppercase tracking-tighter bg-amber-50 text-center leading-tight">
+                GURU NANAK<br/>INSTITUTE<br/>SEAL
+              </div>
             </div>
+
+            <StudentQRCode cert={cert} size={76} showLabel />
           </div>
 
           <div className="text-center">
             <div className="font-serif italic text-slate-800 font-bold text-sm mb-1">Director</div>
-            <div className="w-32 border-b border-slate-400"></div>
+            <div className="w-28 border-b border-slate-400"></div>
             <span className="text-slate-400 text-[10px]">Guru Nanak Education Council</span>
           </div>
         </div>
