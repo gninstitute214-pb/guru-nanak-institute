@@ -5,10 +5,12 @@ const authMiddleware = require('../middleware/auth');
 
 router.get('/dashboard', authMiddleware, async (req, res) => {
   try {
-    const courses = await storage.getCourses();
-    const admissions = await storage.getAdmissions();
-    const certs = await storage.getCertificates();
-    const inquiries = await storage.getInquiries();
+    const [courses, admissions, certs, inquiries] = await Promise.all([
+      storage.getCourses(),
+      storage.getAdmissions(),
+      storage.getCertificates(),
+      storage.getInquiries()
+    ]);
 
     const pendingAdmissions = admissions.filter(a => a.status === 'Pending').length;
     const approvedAdmissions = admissions.filter(a => a.status === 'Approved').length;
@@ -27,7 +29,8 @@ router.get('/dashboard', authMiddleware, async (req, res) => {
       }
     });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    console.error('[Dashboard Stats Error]:', err.message);
+    res.status(500).json({ success: false, message: 'Could not load dashboard statistics.' });
   }
 });
 

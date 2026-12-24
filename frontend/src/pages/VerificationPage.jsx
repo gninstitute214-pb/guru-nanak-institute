@@ -23,7 +23,7 @@ export default function VerificationPage() {
   const handleSearch = async (targetId) => {
     const idToSearch = (targetId || inputVal).trim();
     if (!idToSearch) {
-      setError('Please enter a Certificate Number or Roll Number.');
+      setError('Please enter a Certificate Number, Registration Number, or Roll Number.');
       return;
     }
 
@@ -63,7 +63,7 @@ export default function VerificationPage() {
           Student Certificate Verification
         </h1>
         <p className="text-sm text-slate-600 mt-2">
-          ਵਿਦਿਆਰਥੀ ਦਾ ਸਰਟੀਫਿਕੇਟ ਜਾਂ ਰੋਲ ਨੰਬਰ ਭਰ ਕੇ ਅਸਲੀਅਤ ਦੀ ਜਾਂਚ ਕਰੋ। 
+          ਵਿਦਿਆਰਥੀ ਦਾ ਸਰਟੀਫਿਕੇਟ, ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਜਾਂ ਰੋਲ ਨੰਬਰ ਭਰ ਕੇ ਅਸਲੀਅਤ ਦੀ ਜਾਂਚ ਕਰੋ। 
           (Verify diploma authenticity for government and private employers).
         </p>
       </div>
@@ -77,7 +77,7 @@ export default function VerificationPage() {
               type="text"
               value={inputVal}
               onChange={(e) => setInputVal(e.target.value)}
-              placeholder="e.g. APEX-2026-001 or Roll No 202601"
+              placeholder="e.g. GNICE-2026-001, GNICE-REG-2026-001 or Roll No 202601"
               className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-medium focus:outline-hidden focus:ring-2 focus:ring-indigo-500 uppercase"
             />
           </div>
@@ -94,7 +94,7 @@ export default function VerificationPage() {
         {/* Demo Try Pills */}
         <div className="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center gap-2 text-xs text-slate-500">
           <span className="font-semibold text-slate-700">Quick Test Samples:</span>
-          {['APEX-2026-001', 'APEX-2026-002', 'APEX-2026-003', '202601'].map((sample) => (
+          {['GNICE-2026-001', 'GNICE-2026-002', 'GNICE-2026-003', '202601'].map((sample) => (
             <button
               key={sample}
               type="button"
@@ -130,7 +130,7 @@ export default function VerificationPage() {
           <Award className="w-12 h-12 text-slate-300 mx-auto mb-3" />
           <h3 className="font-bold text-slate-700 text-sm">ISO Certified & Tamper-Proof Digital Verification</h3>
           <p className="text-xs text-slate-500 max-w-md mx-auto mt-1">
-            Every diploma and certificate issued by Apex Computer Education has a unique serial number registered in our cloud database for lifelong verification.
+            Every diploma and certificate issued by Guru Nanak Institute of Computer Education has a unique serial number registered in our official database for lifelong verification.
           </p>
         </div>
       )}

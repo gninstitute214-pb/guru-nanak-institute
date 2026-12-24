@@ -90,7 +90,7 @@ export default function HomePage() {
                   type="text"
                   value={certInput}
                   onChange={(e) => setCertInput(e.target.value)}
-                  placeholder="Enter Certificate No. (e.g. APEX-2026-001) or Roll No."
+                  placeholder="Enter Certificate No. (e.g. GNICE-2026-001) or Roll No."
                   className="w-full pl-11 pr-4 py-3 rounded-xl bg-white text-slate-900 placeholder:text-slate-400 text-sm font-medium focus:outline-hidden focus:ring-2 focus:ring-amber-400"
                 />
               </div>

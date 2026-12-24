@@ -3,10 +3,10 @@ const router = express.Router();
 const jwt = require('jsonwebtoken');
 const storage = require('../services/storage');
 const authMiddleware = require('../middleware/auth');
-const { sendOtpEmail } = require('../services/emailService');
+const { getJwtSecret, isStrongPassword, createRateLimiter } = require('../middleware/security');
 
-// Brute Force Protection: Lockout after 5 failed attempts
-const loginAttempts = new Map(); // clientKey -> { count, lockedUntil }
+// Brute Force Protection: Lockout after 5 failed attempts (15 minutes)
+const loginAttempts = new Map();
 
 const checkRateLimit = (key) => {
   const record = loginAttempts.get(key);
@@ -22,7 +22,7 @@ const recordFailedAttempt = (key) => {
   const record = loginAttempts.get(key) || { count: 0, lockedUntil: null };
   record.count += 1;
   if (record.count >= 5) {
-    record.lockedUntil = Date.now() + 15 * 60 * 1000; // 15 minute lock
+    record.lockedUntil = Date.now() + 15 * 60 * 1000;
     record.count = 0;
   }
   loginAttempts.set(key, record);
@@ -32,17 +32,42 @@ const recordSuccessfulLogin = (key) => {
   loginAttempts.delete(key);
 };
 
-// Admin Login - Secure Endpoint
-router.post('/login', async (req, res) => {
+// Cleanup old lock records periodically
+const cleanupTimer = setInterval(() => {
+  const now = Date.now();
+  for (const [k, record] of loginAttempts.entries()) {
+    if (record.lockedUntil && now > record.lockedUntil) {
+      loginAttempts.delete(k);
+    }
+  }
+}, 5 * 60 * 1000);
+if (cleanupTimer.unref) cleanupTimer.unref();
+
+const loginEndpointLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  keyPrefix: 'login',
+  message: 'Too many login attempts from this network. Please wait 15 minutes.'
+});
+
+// Admin Login - Secure Endpoint (bcrypt + JWT HS256 + Lockout)
+router.post('/login', loginEndpointLimiter, async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { email, password } = req.body || {};
     const adminEmail = (process.env.ADMIN_EMAIL || 'gninstitute214@gmail.com').toLowerCase().trim();
-    const currentPass = storage.getAdminPassword ? storage.getAdminPassword() : (process.env.ADMIN_PASSWORD || 'Suman@1911');
+    const inputEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+    const inputPassword = typeof password === 'string' ? password : '';
 
-    const inputEmail = (email || '').trim().toLowerCase();
-    const clientKey = req.ip || req.headers['x-forwarded-for'] || inputEmail || 'unknown_client';
+    if (!inputEmail || !inputPassword || inputEmail.length > 150 || inputPassword.length > 128) {
+      return res.status(400).json({
+        success: false,
+        message: 'Valid email address and password are required.'
+      });
+    }
 
-    // Rate Limit Check
+    const clientIp = req.ip || (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
+    const clientKey = `ip:${clientIp}`;
+
     const rateCheck = checkRateLimit(clientKey);
     if (!rateCheck.allowed) {
       return res.status(429).json({
@@ -51,14 +76,16 @@ router.post('/login', async (req, res) => {
       });
     }
 
-    // STRICT AUTHENTICATION: Only gninstitute214@gmail.com + active admin password
-    if (inputEmail === adminEmail && password === currentPass) {
+    // Always run bcrypt verification to minimize timing side-channels
+    const passwordMatches = await storage.verifyAdminPassword(inputPassword);
+
+    if (inputEmail === adminEmail && passwordMatches) {
       recordSuccessfulLogin(clientKey);
 
       const token = jwt.sign(
         { email: inputEmail, role: 'admin' },
-        process.env.JWT_SECRET || 'institute_secret_super_key_2026_xyz',
-        { expiresIn: '7d' }
+        getJwtSecret(),
+        { algorithm: 'HS256', expiresIn: '12h', issuer: 'gnice-patiala' }
       );
 
       return res.json({
@@ -68,55 +95,58 @@ router.post('/login', async (req, res) => {
       });
     }
 
-    // Record failure
     recordFailedAttempt(clientKey);
-
     return res.status(401).json({
       success: false,
       message: 'Access Denied: Invalid email address or password.'
     });
   } catch (err) {
-    res.status(500).json({ success: false, message: 'Authentication error: ' + err.message });
+    console.error('[Auth Login Error]:', err.message);
+    res.status(500).json({ success: false, message: 'Authentication service temporarily unavailable.' });
   }
 });
 
 // Check current user session
-router.get('/me', (req, res) => {
-  const authHeader = req.headers.authorization;
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return res.status(401).json({ message: 'Unauthorized' });
-  }
-  const token = authHeader.split(' ')[1];
-  try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'institute_secret_super_key_2026_xyz');
-    res.json({ success: true, user: { name: 'Institute Administrator', email: decoded.email, role: 'admin' } });
-  } catch {
-    res.status(401).json({ message: 'Invalid token' });
-  }
+router.get('/me', authMiddleware, (req, res) => {
+  res.json({
+    success: true,
+    user: { name: 'Institute Administrator', email: req.user.email, role: req.user.role }
+  });
 });
 
-// Authenticated Password Change (Used inside Admin Dashboard)
+// Authenticated Password Change (bcrypt hashed + strong password policy)
 router.post('/change-password', authMiddleware, async (req, res) => {
   try {
-    const { currentPassword, newPassword } = req.body;
+    const { currentPassword, newPassword } = req.body || {};
     if (!currentPassword || !newPassword) {
       return res.status(400).json({ success: false, message: 'Current password and new password are required.' });
     }
 
-    const currentPass = storage.getAdminPassword ? storage.getAdminPassword() : (process.env.ADMIN_PASSWORD || 'Suman@1911');
-    if (currentPassword !== currentPass) {
+    const isCurrentValid = await storage.verifyAdminPassword(currentPassword);
+    if (!isCurrentValid) {
       return res.status(400).json({ success: false, message: 'Current password does not match.' });
     }
 
-    if (newPassword.length < 6) {
-      return res.status(400).json({ success: false, message: 'New password must be at least 6 characters.' });
+    if (!isStrongPassword(newPassword)) {
+      return res.status(400).json({
+        success: false,
+        message: 'New password must be at least 8 characters and include both letters and numbers.'
+      });
     }
 
-    storage.setAdminPassword(newPassword);
+    if (currentPassword === newPassword) {
+      return res.status(400).json({
+        success: false,
+        message: 'New password must be different from your current password.'
+      });
+    }
 
-    res.json({ success: true, message: 'Admin password changed successfully!' });
+    await storage.setAdminPassword(newPassword);
+
+    res.json({ success: true, message: 'Admin password changed securely!' });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    console.error('[Change Password Error]:', err.message);
+    res.status(500).json({ success: false, message: 'Could not update password. Please try again.' });
   }
 });
 

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { api } from '../services/api';
-import { GraduationCap, CheckCircle2, User, Phone, Mail, Calendar, MapPin, BookOpen, AlertCircle, Printer } from 'lucide-react';
+import { GraduationCap, CheckCircle2, User, Phone, Mail, Calendar, MapPin, BookOpen, AlertCircle, Printer, Award, ShieldCheck, FileText, ArrowRight } from 'lucide-react';
 
 export default function AdmissionPage() {
   const [searchParams] = useSearchParams();
@@ -22,7 +22,7 @@ export default function AdmissionPage() {
     courseCode: preselectedCourse,
     qualification: '12th Pass',
     address: '',
-    city: 'Jalandhar',
+    city: 'Patiala',
   });
 
   useEffect(() => {
@@ -73,7 +73,14 @@ export default function AdmissionPage() {
       if (res.success) {
         setSubmittedData({
           ...payload,
-          applicationId: res.applicationId
+          applicationId: res.applicationId,
+          submittedAt: new Date().toLocaleDateString('en-IN', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          })
         });
       } else {
         setError(res.message || 'Failed to submit admission application.');
@@ -85,67 +92,149 @@ export default function AdmissionPage() {
     }
   };
 
-  // If already submitted successfully, show admission confirmation slip
+  // If already submitted successfully, show official Guru Nanak Institute admission receipt
   if (submittedData) {
     return (
-      <div className="max-w-2xl mx-auto px-4 py-16">
-        <div className="bg-white border border-emerald-200 rounded-3xl p-8 sm:p-10 shadow-xl text-center">
-          <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4">
-            <CheckCircle2 className="w-10 h-10" />
+      <div className="max-w-3xl mx-auto px-4 py-10 sm:py-14">
+        {/* Top Action Bar (Hidden during Print) */}
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 mb-6 no-print">
+          <div className="flex items-center gap-2 text-emerald-800 bg-emerald-50 px-4 py-2 rounded-xl border border-emerald-200 text-xs font-semibold">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span>Application Registered & Dispatched Successfully!</span>
           </div>
 
-          <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
-            Application Registered Successfully!
-          </span>
-
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-3 mb-2">
-            Welcome to Apex Institute!
-          </h2>
-          <p className="text-sm text-slate-600 mb-6">
-            Your admission application has been recorded. Please save your application number for further reference.
-          </p>
-
-          <div className="bg-slate-50 border border-slate-200 rounded-2xl p-6 text-left space-y-3 mb-6">
-            <div className="flex justify-between items-center pb-3 border-b border-slate-200">
-              <span className="text-xs text-slate-500 font-medium">Application ID:</span>
-              <span className="text-base font-mono font-extrabold text-indigo-700">{submittedData.applicationId}</span>
-            </div>
-            <div className="flex justify-between items-center text-sm">
-              <span className="text-xs text-slate-500">Student Name:</span>
-              <span className="font-bold text-slate-800">{submittedData.fullName}</span>
-            </div>
-            <div className="flex justify-between items-center text-sm">
-              <span className="text-xs text-slate-500">Father's Name:</span>
-              <span className="font-medium text-slate-800">{submittedData.fatherName}</span>
-            </div>
-            <div className="flex justify-between items-center text-sm">
-              <span className="text-xs text-slate-500">Course Selected:</span>
-              <span className="font-semibold text-indigo-900">{submittedData.courseTitle}</span>
-            </div>
-            <div className="flex justify-between items-center text-sm">
-              <span className="text-xs text-slate-500">Contact Phone:</span>
-              <span className="font-medium text-slate-800">{submittedData.phone}</span>
-            </div>
-          </div>
-
-          <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-900 text-left mb-6">
-            <strong>Next Steps:</strong> Our counseling team will contact you on your mobile number within 24 hours to confirm batch timing (Morning/Evening) and document verification.
-          </div>
-
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+          <div className="flex items-center gap-2 w-full sm:w-auto">
             <button
               onClick={() => window.print()}
-              className="px-6 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2"
+              className="flex-1 sm:flex-none px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition-all"
             >
               <Printer className="w-4 h-4" />
-              <span>Print Acknowledgment</span>
+              <span>Print / Save PDF Receipt</span>
             </button>
             <button
               onClick={() => { setSubmittedData(null); }}
-              className="px-6 py-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl text-xs font-bold"
+              className="flex-1 sm:flex-none px-4 py-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl text-xs font-bold transition-colors"
             >
-              Submit Another Application
+              New Admission
             </button>
+          </div>
+        </div>
+
+        {/* Official Printable Admission Slip */}
+        <div className="bg-white border-2 border-indigo-900/40 rounded-3xl p-6 sm:p-10 shadow-2xl relative overflow-hidden printable-area">
+          {/* Subtle Watermark */}
+          <div className="absolute inset-0 flex items-center justify-center opacity-[0.03] pointer-events-none select-none">
+            <GraduationCap className="w-96 h-96 text-indigo-950" />
+          </div>
+
+          {/* Institute Header */}
+          <div className="text-center pb-5 border-b-2 border-dashed border-slate-200">
+            <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-indigo-900 text-amber-400 mb-2 shadow-md">
+              <Award className="w-7 h-7" />
+            </div>
+            <h1 className="text-xl sm:text-2xl font-serif font-black tracking-wide text-slate-950 uppercase">
+              Guru Nanak Institute of Computer Education
+            </h1>
+            <p className="text-xs font-semibold text-indigo-900 font-sans tracking-wide mt-0.5">
+              ਗੁਰੂ ਨਾਨਕ ਇੰਸਟੀਚਿਊਟ ਆਫ ਕੰਪਿਊਟਰ ਐਜੂਕੇਸ਼ਨ (ਪਟਿਆਲਾ)
+            </p>
+            <p className="text-[11px] sm:text-xs text-slate-500 font-medium mt-1">
+              Ranjit Nagar, Seona Road, Patiala - 147001, Punjab | Helpline: <a href="tel:7355687717" className="font-bold text-slate-700">7355687717</a> | Email: gninstitute214@gmail.com
+            </p>
+            <div className="mt-2.5 inline-block bg-indigo-50 border border-indigo-200 text-indigo-900 text-[10px] sm:text-xs font-bold uppercase tracking-widest px-3.5 py-1 rounded-full">
+              ISO 9001:2015 Certified Institute • Student Admission Acknowledgment Slip
+            </div>
+          </div>
+
+          {/* Reg No Bar */}
+          <div className="flex flex-col sm:flex-row justify-between items-center bg-slate-50 border border-slate-200/90 rounded-2xl p-4 my-5 gap-2">
+            <div>
+              <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400 block">Registration Number</span>
+              <span className="text-base sm:text-lg font-mono font-black text-indigo-900">{submittedData.applicationId}</span>
+            </div>
+            <div className="text-right">
+              <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400 block">Registration Date & Time</span>
+              <span className="text-xs font-bold text-slate-700">{submittedData.submittedAt || new Date().toLocaleDateString('en-IN')}</span>
+            </div>
+          </div>
+
+          {/* Student Particulars Table */}
+          <div className="border border-slate-200 rounded-2xl overflow-hidden mb-5 text-xs">
+            <div className="bg-slate-100/70 px-4 py-2 font-bold text-slate-700 uppercase tracking-wider text-[11px] border-b border-slate-200 flex items-center gap-2">
+              <User className="w-3.5 h-3.5 text-indigo-600" />
+              <span>Registered Student Particulars</span>
+            </div>
+            <table className="w-full divide-y divide-slate-100 text-left">
+              <tbody className="divide-y divide-slate-100">
+                <tr className="bg-white">
+                  <td className="p-3 font-semibold text-slate-500 w-1/3">Student Full Name:</td>
+                  <td className="p-3 font-bold text-slate-900 text-sm">{submittedData.fullName}</td>
+                </tr>
+                <tr className="bg-slate-50/50">
+                  <td className="p-3 font-semibold text-slate-500">Father's Name:</td>
+                  <td className="p-3 font-medium text-slate-800">{submittedData.fatherName}</td>
+                </tr>
+                <tr className="bg-white">
+                  <td className="p-3 font-semibold text-slate-500">Mobile Phone:</td>
+                  <td className="p-3 font-mono font-bold text-indigo-700">{submittedData.phone}</td>
+                </tr>
+                <tr className="bg-slate-50/50">
+                  <td className="p-3 font-semibold text-slate-500">Email Address:</td>
+                  <td className="p-3 text-slate-700">{submittedData.email || 'N/A'}</td>
+                </tr>
+                <tr className="bg-white">
+                  <td className="p-3 font-semibold text-slate-500">Course Selected:</td>
+                  <td className="p-3 font-bold text-indigo-950 text-sm">{submittedData.courseTitle}</td>
+                </tr>
+                <tr className="bg-slate-50/50">
+                  <td className="p-3 font-semibold text-slate-500">Academic Qualification:</td>
+                  <td className="p-3 text-slate-800">{submittedData.qualification}</td>
+                </tr>
+                <tr className="bg-white">
+                  <td className="p-3 font-semibold text-slate-500">Address & City:</td>
+                  <td className="p-3 text-slate-700">{submittedData.address ? `${submittedData.address}, ` : ''}{submittedData.city}</td>
+                </tr>
+                <tr className="bg-emerald-50/40">
+                  <td className="p-3 font-semibold text-slate-500">Application Status:</td>
+                  <td className="p-3 font-bold text-emerald-700 flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                    <span>Registered (Pending Batch & Document Verification)</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          {/* Student Next Steps Notice */}
+          <div className="bg-amber-50/80 border border-amber-200/80 rounded-2xl p-4 text-xs text-amber-950 mb-6">
+            <h4 className="font-bold mb-1 flex items-center gap-1.5 text-amber-900">
+              <ShieldCheck className="w-4 h-4 text-amber-700" />
+              <span>ਮਹੱਤਵਪੂਰਨ ਹਦਾਇਤਾਂ (Important Instructions for Student):</span>
+            </h4>
+            <ul className="list-disc list-inside space-y-1 text-[11px] text-amber-900/90 leading-relaxed">
+              <li>Please keep this registration slip safely for your reference during institute verification.</li>
+              <li>Our admission coordinator will contact you on your registered phone (<span className="font-bold">{submittedData.phone}</span>) within 24 hours to confirm your preferred batch timing (Morning / Evening).</li>
+              <li>Please visit our campus at <strong>Ranjit Nagar, Seona Road, Patiala</strong> with 2 passport-size photos and educational certificates.</li>
+            </ul>
+          </div>
+
+          {/* Signatures & Seal Box */}
+          <div className="pt-6 border-t border-slate-200 grid grid-cols-2 gap-8 text-center text-xs">
+            <div>
+              <div className="h-14 flex items-end justify-center">
+                <span className="font-mono text-slate-300 text-[10px]">______________________</span>
+              </div>
+              <p className="font-semibold text-slate-700 mt-1">Student / Guardian Signature</p>
+            </div>
+            <div>
+              <div className="h-14 flex items-end justify-center">
+                <div className="text-[10px] text-indigo-900 font-bold border border-indigo-200 bg-indigo-50/50 px-3 py-1 rounded-md">
+                  GURU NANAK INSTITUTE (SEAL)
+                </div>
+              </div>
+              <p className="font-bold text-indigo-950 mt-1">Authorized Center Head / Director</p>
+              <p className="text-[10px] text-slate-400">Patiala Campus, Punjab</p>
+            </div>
           </div>
         </div>
       </div>

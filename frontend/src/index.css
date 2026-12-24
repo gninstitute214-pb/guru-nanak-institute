@@ -5,3 +5,21 @@
     @apply bg-slate-50 text-slate-900 font-sans antialiased;
   }
 }
+
+@media print {
+  .no-print, nav, footer, header {
+    display: none !important;
+  }
+  body {
+    background: white !important;
+    color: black !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .printable-area {
+    box-shadow: none !important;
+    border: 1.5px solid #1e1b4b !important;
+    margin: 0 auto !important;
+    padding: 20px !important;
+  }
+}

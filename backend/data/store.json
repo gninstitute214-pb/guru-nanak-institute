@@ -140,7 +140,9 @@
   ],
   "certificates": [
     {
-      "certificateNo": "APEX-2026-699",
+      "certificateNo": "GNICE-2026-699",
+      "registrationNo": "GNICE-REG-2026-004",
+      "regNoMode": "auto",
       "rollNo": "2026453",
       "studentName": "Manish Singh",
       "fatherName": "Lakhwinder Singh",
@@ -154,7 +156,9 @@
       "createdAt": "2026-11-17T11:32:31.538Z"
     },
     {
-      "certificateNo": "APEX-2026-001",
+      "certificateNo": "GNICE-2026-001",
+      "registrationNo": "GNICE-REG-2026-001",
+      "regNoMode": "auto",
       "rollNo": "202601",
       "studentName": "Gurpreet Singh",
       "fatherName": "Harbhajan Singh",
@@ -166,7 +170,9 @@
       "verificationStatus": "Verified"
     },
     {
-      "certificateNo": "APEX-2026-002",
+      "certificateNo": "GNICE-2026-002",
+      "registrationNo": "GNICE-REG-2026-002",
+      "regNoMode": "auto",
       "rollNo": "202602",
       "studentName": "Simranjeet Kaur",
       "fatherName": "Jaswant Singh",
@@ -178,7 +184,9 @@
       "verificationStatus": "Verified"
     },
     {
-      "certificateNo": "APEX-2026-003",
+      "certificateNo": "GNICE-2026-003",
+      "registrationNo": "GNICE-REG-2026-003",
+      "regNoMode": "auto",
       "rollNo": "202603",
       "studentName": "Manpreet Sharma",
       "fatherName": "Ramesh Kumar",
@@ -203,13 +211,13 @@
       "qualification": "12th Pass",
       "address": "Village Seona, Patiala",
       "city": "Patiala",
-      "applicationId": "APP-2026-1634",
+      "applicationId": "GNICE-REG-2026-1634",
       "_id": "adm_1794915692048",
       "status": "Approved",
       "createdAt": "2026-11-17T11:41:32.048Z"
     },
     {
-      "applicationId": "APP-2026-101",
+      "applicationId": "GNICE-REG-2026-101",
       "fullName": "Amandeep Singh",
       "fatherName": "Kulwinder Singh",
       "email": "amandeep@example.com",
@@ -226,7 +234,7 @@
       "createdAt": "2026-11-17T10:59:30.739Z"
     },
     {
-      "applicationId": "APP-2026-102",
+      "applicationId": "GNICE-REG-2026-102",
       "fullName": "Navneet Kaur",
       "fatherName": "Jagjit Singh",
       "email": "navneet@example.com",
@@ -284,6 +292,5 @@
       "status": "New",
       "createdAt": "2026-11-17T10:59:30.741Z"
     }
-  ],
-  "adminPassword": "Suman@1911"
+  ]
 }

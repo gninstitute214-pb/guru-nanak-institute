@@ -11,15 +11,23 @@ const getHeaders = (includeAuth = true) => {
   return headers;
 };
 
+const parseJsonSafe = async (res) => {
+  try {
+    return await res.json();
+  } catch {
+    return { success: false, message: 'Unexpected server response.' };
+  }
+};
+
 export const api = {
   // Courses
   async getCourses() {
     const res = await fetch(`${API_BASE}/courses`);
-    return await res.json();
+    return await parseJsonSafe(res);
   },
   async getCourse(code) {
-    const res = await fetch(`${API_BASE}/courses/${code}`);
-    return await res.json();
+    const res = await fetch(`${API_BASE}/courses/${encodeURIComponent(code)}`);
+    return await parseJsonSafe(res);
   },
   async createCourse(data) {
     const res = await fetch(`${API_BASE}/courses`, {
@@ -27,22 +35,22 @@ export const api = {
       headers: getHeaders(true),
       body: JSON.stringify(data)
     });
-    return await res.json();
+    return await parseJsonSafe(res);
   },
   async updateCourse(code, data) {
-    const res = await fetch(`${API_BASE}/courses/${code}`, {
+    const res = await fetch(`${API_BASE}/courses/${encodeURIComponent(code)}`, {
       method: 'PUT',
       headers: getHeaders(true),
       body: JSON.stringify(data)
     });
-    return await res.json();
+    return await parseJsonSafe(res);
   },
   async deleteCourse(code) {
-    const res = await fetch(`${API_BASE}/courses/${code}`, {
+    const res = await fetch(`${API_BASE}/courses/${encodeURIComponent(code)}`, {
       method: 'DELETE',
       headers: getHeaders(true)
     });
-    return await res.json();
+    return await parseJsonSafe(res);
   },
 
   // Admissions
@@ -52,33 +60,39 @@ export const api = {
       headers: getHeaders(false),
       body: JSON.stringify(data)
     });
-    return await res.json();
+    return await parseJsonSafe(res);
   },
   async getAdmissions() {
     const res = await fetch(`${API_BASE}/admissions`, {
       headers: getHeaders(true)
     });
-    return await res.json();
+    return await parseJsonSafe(res);
   },
   async updateAdmissionStatus(appId, status, notes) {
-    const res = await fetch(`${API_BASE}/admissions/${appId}/status`, {
+    const res = await fetch(`${API_BASE}/admissions/${encodeURIComponent(appId)}/status`, {
       method: 'PUT',
       headers: getHeaders(true),
       body: JSON.stringify({ status, notes })
     });
-    return await res.json();
+    return await parseJsonSafe(res);
   },
 
   // Certificates
   async verifyCertificate(identifier) {
     const res = await fetch(`${API_BASE}/certificates/verify/${encodeURIComponent(identifier)}`);
-    return await res.json();
+    return await parseJsonSafe(res);
+  },
+  async getNextRegNo() {
+    const res = await fetch(`${API_BASE}/certificates/next-reg-no`, {
+      headers: getHeaders(true)
+    });
+    return await parseJsonSafe(res);
   },
   async getCertificates() {
     const res = await fetch(`${API_BASE}/certificates`, {
       headers: getHeaders(true)
     });
-    return await res.json();
+    return await parseJsonSafe(res);
   },
   async issueCertificate(data) {
     const res = await fetch(`${API_BASE}/certificates/issue`, {
@@ -86,14 +100,22 @@ export const api = {
       headers: getHeaders(true),
       body: JSON.stringify(data)
     });
-    return await res.json();
+    return await parseJsonSafe(res);
+  },
+  async updateCertificate(certificateNo, data) {
+    const res = await fetch(`${API_BASE}/certificates/${encodeURIComponent(certificateNo)}`, {
+      method: 'PUT',
+      headers: getHeaders(true),
+      body: JSON.stringify(data)
+    });
+    return await parseJsonSafe(res);
   },
   async deleteCertificate(certificateNo) {
-    const res = await fetch(`${API_BASE}/certificates/${certificateNo}`, {
+    const res = await fetch(`${API_BASE}/certificates/${encodeURIComponent(certificateNo)}`, {
       method: 'DELETE',
       headers: getHeaders(true)
     });
-    return await res.json();
+    return await parseJsonSafe(res);
   },
 
   // Inquiries
@@ -103,21 +125,21 @@ export const api = {
       headers: getHeaders(false),
       body: JSON.stringify(data)
     });
-    return await res.json();
+    return await parseJsonSafe(res);
   },
   async getInquiries() {
     const res = await fetch(`${API_BASE}/inquiries`, {
       headers: getHeaders(true)
     });
-    return await res.json();
+    return await parseJsonSafe(res);
   },
   async updateInquiryStatus(id, status) {
-    const res = await fetch(`${API_BASE}/inquiries/${id}/status`, {
+    const res = await fetch(`${API_BASE}/inquiries/${encodeURIComponent(id)}/status`, {
       method: 'PUT',
       headers: getHeaders(true),
       body: JSON.stringify({ status })
     });
-    return await res.json();
+    return await parseJsonSafe(res);
   },
 
   // Auth & Stats
@@ -127,31 +149,7 @@ export const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password })
     });
-    return await res.json();
-  },
-  async forgotPassword(email) {
-    const res = await fetch(`${API_BASE}/auth/forgot-password`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email })
-    });
-    return await res.json();
-  },
-  async resetPassword(email, otp, newPassword) {
-    const res = await fetch(`${API_BASE}/auth/reset-password`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, otp, newPassword })
-    });
-    return await res.json();
-  },
-  async resetWithPhone(phone, newPassword) {
-    const res = await fetch(`${API_BASE}/auth/reset-with-phone`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ phone, newPassword })
-    });
-    return await res.json();
+    return await parseJsonSafe(res);
   },
   async changePassword(currentPassword, newPassword) {
     const res = await fetch(`${API_BASE}/auth/change-password`, {
@@ -159,18 +157,18 @@ export const api = {
       headers: getHeaders(true),
       body: JSON.stringify({ currentPassword, newPassword })
     });
-    return await res.json();
+    return await parseJsonSafe(res);
   },
   async getMe() {
     const res = await fetch(`${API_BASE}/auth/me`, {
       headers: getHeaders(true)
     });
-    return await res.json();
+    return await parseJsonSafe(res);
   },
   async getDashboardStats() {
     const res = await fetch(`${API_BASE}/stats/dashboard`, {
       headers: getHeaders(true)
     });
-    return await res.json();
+    return await parseJsonSafe(res);
   }
 };

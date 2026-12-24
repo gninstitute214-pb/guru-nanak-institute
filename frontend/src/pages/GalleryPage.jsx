@@ -81,7 +81,7 @@ export default function GalleryPage() {
                 {item.description}
               </p>
               <div className="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-indigo-600 font-semibold">
-                <span>Apex Computer Center Campus</span>
+                <span>Guru Nanak Institute Campus, Patiala</span>
                 <span className="text-slate-400">Verified Center</span>
               </div>
             </div>

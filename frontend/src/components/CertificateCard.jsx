@@ -75,10 +75,14 @@ export default function CertificateCard({ cert }) {
         </div>
 
         {/* Credentials Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200/80 text-xs my-6 text-center">
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200/80 text-xs my-6 text-center">
           <div>
             <span className="text-slate-400 block font-medium">Certificate No.</span>
             <span className="font-bold text-slate-900 font-mono">{cert.certificateNo}</span>
+          </div>
+          <div>
+            <span className="text-slate-400 block font-medium">Registration No.</span>
+            <span className="font-bold text-indigo-800 font-mono">{cert.registrationNo || 'N/A'}</span>
           </div>
           <div>
             <span className="text-slate-400 block font-medium">Roll Number</span>
@@ -88,11 +92,11 @@ export default function CertificateCard({ cert }) {
             <span className="text-slate-400 block font-medium">Issue Date</span>
             <span className="font-bold text-slate-900">{cert.issueDate}</span>
           </div>
-          <div>
+          <div className="col-span-2 sm:col-span-1">
             <span className="text-slate-400 block font-medium">Status</span>
             <span className="font-bold text-emerald-600 flex items-center justify-center gap-1">
               <CheckCircle2 className="w-3.5 h-3.5" />
-              Verified
+              {cert.verificationStatus || 'Verified'}
             </span>
           </div>
         </div>

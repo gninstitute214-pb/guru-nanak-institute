@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
 import { 
   Users, BookOpen, Award, MessageSquare, Plus, Trash2, Edit3, X,
-  CheckCircle2, XCircle, Clock, Search, RefreshCw, LogOut, ShieldCheck, Save, Lock
+  CheckCircle2, XCircle, Clock, Search, RefreshCw, LogOut, ShieldCheck, Save, Lock, AlertCircle, Hash
 } from 'lucide-react';
 
 export default function AdminDashboard() {
@@ -21,15 +21,34 @@ export default function AdminDashboard() {
   const [refreshKey, setRefreshKey] = useState(0);
 
   // Forms
+  const [nextAutoRegNo, setNextAutoRegNo] = useState('');
   const [newCert, setNewCert] = useState({
     studentName: '',
     fatherName: '',
     rollNo: '',
+    regNoMode: 'auto', // 'auto' or 'manual'
+    registrationNo: '',
     courseName: 'Diploma in Computer Applications (DCA)',
     duration: '6 Months',
     issueDate: new Date().toISOString().split('T')[0],
     grade: 'A+',
     percentage: 90
+  });
+
+  // Certificate Editing State
+  const [editingCert, setEditingCert] = useState(null);
+  const [editCertData, setEditCertData] = useState({
+    studentName: '',
+    fatherName: '',
+    rollNo: '',
+    regNoMode: 'manual',
+    registrationNo: '',
+    courseName: '',
+    duration: '',
+    issueDate: '',
+    grade: 'A+',
+    percentage: 90,
+    verificationStatus: 'Verified'
   });
 
   const [newCourse, setNewCourse] = useState({
@@ -76,8 +95,8 @@ export default function AdminDashboard() {
       setPassError('New passwords do not match.');
       return;
     }
-    if (passForm.newPassword.length < 6) {
-      setPassError('New password must be at least 6 characters.');
+    if (passForm.newPassword.length < 8 || !/[A-Za-z]/.test(passForm.newPassword) || !/[0-9]/.test(passForm.newPassword)) {
+      setPassError('New password must be at least 8 characters and include both letters and numbers.');
       return;
     }
 
@@ -110,18 +129,20 @@ export default function AdminDashboard() {
   const loadAllData = async () => {
     setLoading(true);
     try {
-      const [sRes, aRes, cRes, crsRes, inqRes] = await Promise.all([
+      const [sRes, aRes, cRes, crsRes, inqRes, regRes] = await Promise.all([
         api.getDashboardStats(),
         api.getAdmissions(),
         api.getCertificates(),
         api.getCourses(),
-        api.getInquiries()
+        api.getInquiries(),
+        api.getNextRegNo()
       ]);
       if (sRes.success) setStats(sRes.data);
       if (aRes.success) setAdmissions(aRes.data);
       if (cRes.success) setCertificates(cRes.data);
       if (crsRes.success) setCourses(crsRes.data);
       if (inqRes.success) setInquiries(inqRes.data);
+      if (regRes.success) setNextAutoRegNo(regRes.registrationNo);
     } catch (err) {
       console.error(err);
     } finally {
@@ -155,14 +176,25 @@ export default function AdminDashboard() {
 
   const handleIssueCertificate = async (e) => {
     e.preventDefault();
+    if (newCert.regNoMode === 'manual' && !newCert.registrationNo.trim()) {
+      showFeedback('Please enter a Registration No. or switch to Automatic mode.', 'error');
+      return;
+    }
+
     try {
-      const res = await api.issueCertificate(newCert);
+      const payload = {
+        ...newCert,
+        registrationNo: newCert.regNoMode === 'manual' ? newCert.registrationNo.trim().toUpperCase() : ''
+      };
+      const res = await api.issueCertificate(payload);
       if (res.success) {
-        showFeedback(`Certificate issued successfully! (Cert No: ${res.data.certificateNo})`);
+        showFeedback(`Certificate issued! Cert: ${res.data.certificateNo} | Reg: ${res.data.registrationNo}`);
         setNewCert({
           studentName: '',
           fatherName: '',
           rollNo: '',
+          regNoMode: 'auto',
+          registrationNo: '',
           courseName: 'Diploma in Computer Applications (DCA)',
           duration: '6 Months',
           issueDate: new Date().toISOString().split('T')[0],
@@ -175,6 +207,52 @@ export default function AdminDashboard() {
       }
     } catch {
       showFeedback('Failed to issue certificate', 'error');
+    }
+  };
+
+  const handleOpenEditCert = (cert) => {
+    setEditingCert(cert);
+    setEditCertData({
+      studentName: cert.studentName || '',
+      fatherName: cert.fatherName || '',
+      rollNo: cert.rollNo || '',
+      regNoMode: cert.registrationNo ? (cert.regNoMode || 'manual') : 'auto',
+      registrationNo: cert.registrationNo || '',
+      courseName: cert.courseName || '',
+      duration: cert.duration || '6 Months',
+      issueDate: cert.issueDate || new Date().toISOString().split('T')[0],
+      grade: cert.grade || 'A+',
+      percentage: cert.percentage ?? 85,
+      verificationStatus: cert.verificationStatus || 'Verified'
+    });
+  };
+
+  const handleSaveCertEdit = async (e) => {
+    e.preventDefault();
+    if (!editingCert) return;
+    if (editCertData.regNoMode === 'manual' && !editCertData.registrationNo.trim()) {
+      showFeedback('Please enter a Registration No. or choose Automatic.', 'error');
+      return;
+    }
+
+    try {
+      const payload = {
+        ...editCertData,
+        registrationNo:
+          editCertData.regNoMode === 'auto'
+            ? (editingCert.registrationNo || '__AUTO__')
+            : editCertData.registrationNo.trim().toUpperCase()
+      };
+      const res = await api.updateCertificate(editingCert.certificateNo, payload);
+      if (res.success) {
+        showFeedback(`Certificate ${editingCert.certificateNo} updated! (Reg: ${res.data.registrationNo || 'N/A'})`);
+        setEditingCert(null);
+        setRefreshKey(k => k + 1);
+      } else {
+        showFeedback(res.message || 'Failed to update certificate', 'error');
+      }
+    } catch {
+      showFeedback('Network error while updating certificate', 'error');
     }
   };
 
@@ -528,6 +606,58 @@ export default function AdminDashboard() {
                 />
               </div>
 
+              {/* Registration No. with Automatic / Manual Toggle */}
+              <div className="p-3 bg-indigo-50/50 border border-indigo-100 rounded-xl space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="font-semibold text-indigo-950 flex items-center gap-1">
+                    <Hash className="w-3.5 h-3.5 text-indigo-600" />
+                    <span>Registration No. *</span>
+                  </label>
+                  <div className="inline-flex rounded-lg bg-white border border-indigo-200 p-0.5 text-[10px] font-bold">
+                    <button
+                      type="button"
+                      onClick={() => setNewCert({ ...newCert, regNoMode: 'auto', registrationNo: '' })}
+                      className={`px-2.5 py-1 rounded-md transition-colors ${
+                        newCert.regNoMode === 'auto'
+                          ? 'bg-indigo-600 text-white shadow-xs'
+                          : 'text-slate-600 hover:text-indigo-700'
+                      }`}
+                    >
+                      Automatic
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setNewCert({ ...newCert, regNoMode: 'manual' })}
+                      className={`px-2.5 py-1 rounded-md transition-colors ${
+                        newCert.regNoMode === 'manual'
+                          ? 'bg-indigo-600 text-white shadow-xs'
+                          : 'text-slate-600 hover:text-indigo-700'
+                      }`}
+                    >
+                      Manual
+                    </button>
+                  </div>
+                </div>
+
+                {newCert.regNoMode === 'auto' ? (
+                  <div className="px-3 py-2 bg-white border border-dashed border-indigo-200 rounded-lg font-mono text-[11px] text-indigo-700 flex items-center justify-between">
+                    <span>{nextAutoRegNo || 'GNICE-REG-2026-XXX'}</span>
+                    <span className="text-[10px] font-sans font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+                      Auto-generated
+                    </span>
+                  </div>
+                ) : (
+                  <input
+                    type="text"
+                    required
+                    value={newCert.registrationNo}
+                    onChange={(e) => setNewCert({ ...newCert, registrationNo: e.target.value.toUpperCase() })}
+                    placeholder="e.g. GNICE-REG-2026-105"
+                    className="w-full px-3 py-2 bg-white border border-indigo-200 rounded-lg uppercase font-mono focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+                  />
+                )}
+              </div>
+
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">Roll Number *</label>
@@ -624,28 +754,42 @@ export default function AdminDashboard() {
                 <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
                   <tr>
                     <th className="p-3">Cert No.</th>
+                    <th className="p-3">Reg No.</th>
                     <th className="p-3">Roll No.</th>
                     <th className="p-3">Student Name</th>
                     <th className="p-3">Course</th>
                     <th className="p-3">Grade</th>
-                    <th className="p-3 text-right">Action</th>
+                    <th className="p-3 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {certificates.map((c) => (
                     <tr key={c.certificateNo} className="hover:bg-slate-50/50">
-                      <td className="p-3 font-mono font-bold text-indigo-700">{c.certificateNo}</td>
-                      <td className="p-3 font-mono text-slate-700">{c.rollNo}</td>
-                      <td className="p-3 font-semibold text-slate-800">{c.studentName}</td>
-                      <td className="p-3 text-slate-600 line-clamp-1">{c.courseName}</td>
+                      <td className="p-3 font-mono font-bold text-indigo-700 whitespace-nowrap">{c.certificateNo}</td>
+                      <td className="p-3 font-mono text-indigo-900 whitespace-nowrap">
+                        {c.registrationNo || <span className="text-slate-400 italic font-sans">Not set</span>}
+                      </td>
+                      <td className="p-3 font-mono text-slate-700 whitespace-nowrap">{c.rollNo}</td>
+                      <td className="p-3 font-semibold text-slate-800 whitespace-nowrap">{c.studentName}</td>
+                      <td className="p-3 text-slate-600 line-clamp-1 max-w-[160px]">{c.courseName}</td>
                       <td className="p-3 font-bold text-indigo-900">{c.grade}</td>
-                      <td className="p-3 text-right">
-                        <button
-                          onClick={() => handleDeleteCertificate(c.certificateNo)}
-                          className="p-1 text-slate-400 hover:text-rose-600 rounded-lg"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
+                      <td className="p-3 text-right whitespace-nowrap">
+                        <div className="flex items-center justify-end gap-1">
+                          <button
+                            onClick={() => handleOpenEditCert(c)}
+                            title="Edit Certificate Record"
+                            className="p-1.5 text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+                          >
+                            <Edit3 className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            onClick={() => handleDeleteCertificate(c.certificateNo)}
+                            title="Delete Certificate"
+                            className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -1033,6 +1177,204 @@ export default function AdminDashboard() {
         </div>
       )}
 
+      {/* EDIT CERTIFICATE MODAL */}
+      {editingCert && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 animate-fadeIn">
+            <div className="flex justify-between items-center pb-4 border-b border-slate-100 mb-5">
+              <div>
+                <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                  <Award className="w-5 h-5 text-indigo-600" />
+                  <span>Update Certificate: {editingCert.certificateNo}</span>
+                </h3>
+                <p className="text-xs text-slate-500">Edit student details, grade, or Registration No. (Manual / Automatic).</p>
+              </div>
+              <button
+                onClick={() => setEditingCert(null)}
+                className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveCertEdit} className="space-y-3 text-xs">
+              {/* Registration No. Manual/Auto Toggle */}
+              <div className="p-3 bg-indigo-50/60 border border-indigo-100 rounded-xl space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="font-semibold text-indigo-950 flex items-center gap-1">
+                    <Hash className="w-3.5 h-3.5 text-indigo-600" />
+                    <span>Registration No.</span>
+                  </label>
+                  <div className="inline-flex rounded-lg bg-white border border-indigo-200 p-0.5 text-[10px] font-bold">
+                    <button
+                      type="button"
+                      onClick={() => setEditCertData({ ...editCertData, regNoMode: 'auto' })}
+                      className={`px-2.5 py-1 rounded-md transition-colors ${
+                        editCertData.regNoMode === 'auto'
+                          ? 'bg-indigo-600 text-white shadow-xs'
+                          : 'text-slate-600 hover:text-indigo-700'
+                      }`}
+                    >
+                      Automatic
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditCertData({ ...editCertData, regNoMode: 'manual' })}
+                      className={`px-2.5 py-1 rounded-md transition-colors ${
+                        editCertData.regNoMode === 'manual'
+                          ? 'bg-indigo-600 text-white shadow-xs'
+                          : 'text-slate-600 hover:text-indigo-700'
+                      }`}
+                    >
+                      Manual
+                    </button>
+                  </div>
+                </div>
+
+                {editCertData.regNoMode === 'auto' ? (
+                  <div className="px-3 py-2 bg-white border border-dashed border-indigo-200 rounded-lg font-mono text-[11px] text-indigo-700 flex items-center justify-between">
+                    <span>{editingCert.registrationNo || nextAutoRegNo || 'Will auto-generate on save'}</span>
+                    <span className="text-[10px] font-sans font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+                      {editingCert.registrationNo ? 'Keep / Auto' : 'Auto on Save'}
+                    </span>
+                  </div>
+                ) : (
+                  <input
+                    type="text"
+                    required
+                    value={editCertData.registrationNo}
+                    onChange={(e) => setEditCertData({ ...editCertData, registrationNo: e.target.value.toUpperCase() })}
+                    placeholder="e.g. GNICE-REG-2026-105"
+                    className="w-full px-3 py-2 bg-white border border-indigo-200 rounded-lg uppercase font-mono"
+                  />
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Student Full Name *</label>
+                  <input
+                    type="text"
+                    required
+                    value={editCertData.studentName}
+                    onChange={(e) => setEditCertData({ ...editCertData, studentName: e.target.value })}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Father's Name</label>
+                  <input
+                    type="text"
+                    value={editCertData.fatherName}
+                    onChange={(e) => setEditCertData({ ...editCertData, fatherName: e.target.value })}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Roll No. *</label>
+                  <input
+                    type="text"
+                    required
+                    value={editCertData.rollNo}
+                    onChange={(e) => setEditCertData({ ...editCertData, rollNo: e.target.value.toUpperCase() })}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl font-mono uppercase"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Grade</label>
+                  <select
+                    value={editCertData.grade}
+                    onChange={(e) => setEditCertData({ ...editCertData, grade: e.target.value })}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl"
+                  >
+                    <option value="A+">A+ (Distinction)</option>
+                    <option value="Distinction">Distinction</option>
+                    <option value="A">A (Excellent)</option>
+                    <option value="B+">B+ (Good)</option>
+                    <option value="B">B (Pass)</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Percentage (%)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="100"
+                    value={editCertData.percentage}
+                    onChange={(e) => setEditCertData({ ...editCertData, percentage: e.target.value })}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Course Name *</label>
+                <input
+                  type="text"
+                  required
+                  value={editCertData.courseName}
+                  onChange={(e) => setEditCertData({ ...editCertData, courseName: e.target.value })}
+                  className="w-full px-3 py-2 border border-slate-200 rounded-xl"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Duration</label>
+                  <input
+                    type="text"
+                    value={editCertData.duration}
+                    onChange={(e) => setEditCertData({ ...editCertData, duration: e.target.value })}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Issue Date</label>
+                  <input
+                    type="date"
+                    value={editCertData.issueDate}
+                    onChange={(e) => setEditCertData({ ...editCertData, issueDate: e.target.value })}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Status</label>
+                  <select
+                    value={editCertData.verificationStatus}
+                    onChange={(e) => setEditCertData({ ...editCertData, verificationStatus: e.target.value })}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl"
+                  >
+                    <option value="Verified">Verified</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Revoked">Revoked</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="pt-4 border-t border-slate-100 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingCert(null)}
+                  className="px-4 py-2 border border-slate-300 text-slate-700 rounded-xl font-bold hover:bg-slate-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold flex items-center gap-1.5 shadow-md"
+                >
+                  <Save className="w-4 h-4" />
+                  <span>Save Changes</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
       {/* CHANGE PASSWORD MODAL */}
       {showPasswordModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
@@ -1081,7 +1423,7 @@ export default function AdminDashboard() {
               </div>
 
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">New Password (Min 6 characters) *</label>
+                <label className="block font-semibold text-slate-700 mb-1">New Password (Min 8 chars, letters + numbers) *</label>
                 <input
                   type="password"
                   required

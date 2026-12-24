@@ -110,7 +110,9 @@ const initialCourses = [
 
 const initialCertificates = [
   {
-    certificateNo: 'APEX-2026-001',
+    certificateNo: 'GNICE-2026-001',
+    registrationNo: 'GNICE-REG-2026-001',
+    regNoMode: 'auto',
     rollNo: '202601',
     studentName: 'Gurpreet Singh',
     fatherName: 'Harbhajan Singh',
@@ -122,7 +124,9 @@ const initialCertificates = [
     verificationStatus: 'Verified'
   },
   {
-    certificateNo: 'APEX-2026-002',
+    certificateNo: 'GNICE-2026-002',
+    registrationNo: 'GNICE-REG-2026-002',
+    regNoMode: 'auto',
     rollNo: '202602',
     studentName: 'Simranjeet Kaur',
     fatherName: 'Jaswant Singh',
@@ -134,7 +138,9 @@ const initialCertificates = [
     verificationStatus: 'Verified'
   },
   {
-    certificateNo: 'APEX-2026-003',
+    certificateNo: 'GNICE-2026-003',
+    registrationNo: 'GNICE-REG-2026-003',
+    regNoMode: 'auto',
     rollNo: '202603',
     studentName: 'Manpreet Sharma',
     fatherName: 'Ramesh Kumar',
@@ -149,7 +155,7 @@ const initialCertificates = [
 
 const initialAdmissions = [
   {
-    applicationId: 'APP-2026-101',
+    applicationId: 'GNICE-REG-2026-101',
     fullName: 'Amandeep Singh',
     fatherName: 'Kulwinder Singh',
     email: 'amandeep@example.com',
@@ -166,7 +172,7 @@ const initialAdmissions = [
     createdAt: new Date().toISOString()
   },
   {
-    applicationId: 'APP-2026-102',
+    applicationId: 'GNICE-REG-2026-102',
     fullName: 'Navneet Kaur',
     fatherName: 'Jagjit Singh',
     email: 'navneet@example.com',

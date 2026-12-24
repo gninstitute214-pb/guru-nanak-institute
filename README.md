@@ -1,6 +1,6 @@
-# Apex Computer Institute - MERN Stack Website & Management System
+# Guru Nanak Institute of Computer Education - MERN Stack Website & Management System
 
-ਇਹ ਇੱਕ ਪੂਰਾ **MERN Stack** (MongoDB, Express.js, React, Node.js) ਵੈੱਬ ਐਪਲੀਕੇਸ਼ਨ ਹੈ ਜੋ ਖਾਸ ਤੌਰ 'ਤੇ ਕੰਪਿਊਟਰ ਟਰੇਨਿੰਗ ਇੰਸਟੀਚਿਊਟ ਲਈ ਡਿਜ਼ਾਈਨ ਕੀਤਾ ਗਿਆ ਹੈ।
+ਇਹ ਇੱਕ ਪੂਰਾ **MERN Stack** (MongoDB, Express.js, React, Node.js) ਵੈੱਬ ਐਪਲੀਕੇਸ਼ਨ ਹੈ ਜੋ ਖਾਸ ਤੌਰ 'ਤੇ **Guru Nanak Institute of Computer Education (Patiala)** ਲਈ ਡਿਜ਼ਾਈਨ ਕੀਤਾ ਗਿਆ ਹੈ।
 
 ---
 
@@ -13,10 +13,11 @@
 
 2. **Online Student Admission Form (ਆਨਲਾਈਨ ਦਾਖਲਾ ਫਾਰਮ)**
    - ਵਿਦਿਆਰਥੀ ਆਪਣਾ ਨਾਂ, ਪਿਤਾ ਦਾ ਨਾਂ, ਫੋਨ, ਪੜ੍ਹਾਈ ਅਤੇ ਕੋਰਸ ਚੁਣ ਕੇ ਆਨਲਾਈਨ ਦਾਖਲਾ ਅਪਲਾਈ ਕਰ ਸਕਦੇ ਹਨ।
-   - ਆਟੋਮੈਟਿਕ ਐਪਲੀਕੇਸ਼ਨ ਆਈਡੀ (ਜਿਵੇਂ `APP-2026-101`) ਜਨਰੇਟ ਹੁੰਦੀ ਹੈ ਅਤੇ ਰਸੀਦ ਪ੍ਰਿੰਟ ਕੀਤੀ ਜਾ ਸਕਦੀ ਹੈ।
+   - ਆਟੋਮੈਟਿਕ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਆਈਡੀ (ਜਿਵੇਂ `GNICE-REG-2026-101`) ਜਨਰੇਟ ਹੁੰਦੀ ਹੈ ਅਤੇ ਅਧਿਕਾਰਤ ਦਾਖਲਾ ਰਸੀਦ ਪ੍ਰਿੰਟ ਕੀਤੀ ਜਾ ਸਕਦੀ ਹੈ।
+   - ਨਵੇਂ ਦਾਖਲੇ ਦੀ ਜਾਣਕਾਰੀ ਤੁਰੰਤ ਈਮੇਲ ਰਾਹੀਂ ਇੰਸਟੀਚਿਊਟ ਦੇ ਈਮੇਲ `gninstitute214@gmail.com` 'ਤੇ ਪਹੁੰਚਦੀ ਹੈ।
 
 3. **Student Certificate Verification Portal (ਸਰਟੀਫਿਕੇਟ ਵੈਰੀਫਿਕੇਸ਼ਨ ਪੋਰਟਲ)**
-   - ਸਰਟੀਫਿਕੇਟ ਨੰਬਰ (ਜਿਵੇਂ `APEX-2026-001`) ਜਾਂ ਰੋਲ ਨੰਬਰ (ਜਿਵੇਂ `202601`) ਪਾ ਕੇ ਆਨਲਾਈਨ ਜਾਂਚ।
+   - ਸਰਟੀਫਿਕੇਟ ਨੰਬਰ (ਜਿਵੇਂ `GNICE-2026-001`) ਜਾਂ ਰੋਲ ਨੰਬਰ (ਜਿਵੇਂ `202601`) ਪਾ ਕੇ ਆਨਲਾਈਨ ਜਾਂਚ।
    - ਅਧਿਕਾਰਤ ਸਰਟੀਫਿਕੇਟ ਕਾਰਡ, ਗ੍ਰੇਡ, ਨੰਬਰ, ਅਤੇ ਡਾਇਰੈਕਟਰ ਸੀਲ ਨਾਲ ਪ੍ਰਿੰਟ/ਸੇਵ ਕਰਨ ਦੀ ਸੁਵਿਧਾ।
 
 4. **Campus Gallery & Contact Us**
