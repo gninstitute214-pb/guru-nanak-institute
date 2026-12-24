@@ -106,25 +106,83 @@ const writeStore = (data) => {
   }
 };
 
-// Track whether MongoDB seed has run in this instance
+// Track whether MongoDB seed has run in this instance (promise lock prevents race conditions)
 let mongoSeeded = false;
+let seedPromise = null;
+
+const dedupeCoursesByCode = async () => {
+  const allCourses = await Course.find().sort({ createdAt: 1, _id: 1 }).lean();
+  const seen = new Set();
+  const duplicateIds = [];
+  for (const c of allCourses) {
+    const key = (c.code || '').trim().toUpperCase();
+    if (!key) continue;
+    if (seen.has(key)) {
+      duplicateIds.push(c._id);
+    } else {
+      seen.add(key);
+    }
+  }
+  if (duplicateIds.length > 0) {
+    await Course.deleteMany({ _id: { $in: duplicateIds } });
+    console.log(`[Seed] Removed ${duplicateIds.length} duplicate course record(s).`);
+  }
+};
 
 const seedMongoDBIfNeeded = async () => {
   if (!getIsConnected() || mongoSeeded) return;
-  try {
-    const count = await Course.countDocuments();
-    if (count === 0) {
-      console.log('[Seed] Seeding default data into MongoDB...');
-      await Course.insertMany(initialCourses);
-      await Certificate.insertMany(initialCertificates);
-      await Admission.insertMany(initialAdmissions);
-      await Inquiry.insertMany(initialInquiries.map(({ id, ...rest }) => rest));
-      console.log('[Seed] Default courses and data seeded to MongoDB!');
+  if (seedPromise) return seedPromise;
+
+  seedPromise = (async () => {
+    try {
+      // Heal any duplicate courses created by concurrent cold-start seeding
+      await dedupeCoursesByCode();
+
+      const courseCount = await Course.countDocuments();
+      if (courseCount === 0) {
+        console.log('[Seed] Seeding default courses into MongoDB...');
+        for (const c of initialCourses) {
+          await Course.updateOne({ code: c.code }, { $setOnInsert: c }, { upsert: true });
+        }
+      }
+
+      const certCount = await Certificate.countDocuments();
+      if (certCount === 0) {
+        console.log('[Seed] Seeding default certificates into MongoDB...');
+        for (const cert of initialCertificates) {
+          await Certificate.updateOne({ certificateNo: cert.certificateNo }, { $setOnInsert: cert }, { upsert: true });
+        }
+      }
+
+      const admCount = await Admission.countDocuments();
+      if (admCount === 0) {
+        console.log('[Seed] Seeding default admissions into MongoDB...');
+        for (const adm of initialAdmissions) {
+          await Admission.updateOne({ applicationId: adm.applicationId }, { $setOnInsert: adm }, { upsert: true });
+        }
+      }
+
+      const inqCount = await Inquiry.countDocuments();
+      if (inqCount === 0) {
+        console.log('[Seed] Seeding default inquiries into MongoDB...');
+        for (const { id, ...rest } of initialInquiries) {
+          await Inquiry.updateOne(
+            { phone: rest.phone, message: rest.message },
+            { $setOnInsert: rest },
+            { upsert: true }
+          );
+        }
+      }
+
+      mongoSeeded = true;
+    } catch (err) {
+      console.error('[Seed Error]:', err.message);
+    } finally {
+      seedPromise = null;
     }
-    mongoSeeded = true;
-  } catch (err) {
-    console.error('[Seed Error]:', err.message);
-  }
+  })();
+
+  return seedPromise;
 };
 
 // Unique ID generators for Certificates & Registration Numbers
